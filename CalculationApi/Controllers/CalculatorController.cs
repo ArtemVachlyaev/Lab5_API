@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using CalculationApi.Models;
-using CalculationApi.DTOs; 
+using CalculationApi.DTOs;
+
 using Microsoft.EntityFrameworkCore; 
 
 
@@ -201,6 +202,33 @@ namespace CalculationApi.Controllers
                 .ToList();
 
             return Ok(results);
+        }
+
+        [HttpPost] 
+        public IActionResult Create([FromBody] CreateCalculationDto dto)
+        {
+            if (dto == null)
+                return BadRequest("Данные не предоставлены");
+
+            double result = dto.A * dto.B;
+
+            var calculation = new Calculation
+            {
+                A = dto.A,
+                B = dto.B,
+                Result = result,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.Calculations.Add(calculation);
+            _context.SaveChanges();
+
+          
+            return CreatedAtAction(
+                nameof(GetById),           
+                new { id = calculation.Id }, 
+                calculation                
+            );
         }
 
     }
